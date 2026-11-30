@@ -1,7 +1,7 @@
 import { useState } from 'react'
 // @ts-expect-error CSS imports are handled by the bundler.
 import './App.css'
-import { Search, Add, Moon, Trash, Pen } from "reicon-react"
+import { Search, Add, Moon, Trash, Pen, Tornado } from "reicon-react"
 import '@fontsource/kanit'
 import type { userTasks } from './types/types'
 
@@ -13,10 +13,12 @@ function App() {
   const [tasks, setTasks] = useState<userTasks[]>([])
   const [newDescription, setNewDescription] = useState("")
   const [newTitle, setNewTitle] = useState("")
-  const [newCompleted, setNewCompleted] = useState(false)
+  // const [newCompleted, setNewCompleted] = useState(false)
   const [newId, setNewId] = useState("")
   const [newDueDate, setNewDueDate] = useState("")
-  // go back
+  const [edit, setEdit] = useState(false)
+  const [filter, setFilter] = useState({includeComplete: false})
+
 
   const handleTitle = (event: any) => {
     setNewTitle(event.target.value)
@@ -24,10 +26,6 @@ function App() {
 
   const handleDescription = (event: any) => {
     setNewDescription(event.target.value)
-  }
-
-  const handleCompleted = (event: any) => {
-    setNewCompleted(event.target.value)
   }
 
   const handleId = (event: any) => {
@@ -39,25 +37,40 @@ function App() {
   }
 
   const addTask = () => {                         
-    setTasks([...tasks, { title: newTitle, description: newDescription, id: newId, completed: newCompleted, dueDate: newDueDate }])
+    setTasks([...tasks, { title: newTitle, description: newDescription, id: newId, completed: false, dueDate: newDueDate }])
   } 
 
   const handleSubmit = () => {
     setShowAddModel(false)
   }
 
-  // const [newTitle, setNewTitle] = useState("")
-  // const [newDescription, setNewDescription] = useState("")
-  // const [newDate, setNewDate] = useState()
-
-  // const saveNewTask = () => {
-  //   const newTask = {
-  //     title: "",
-  //     description: "",
-  //     date: ""
-  //   }
-    
+  // function completeItem(id: string) {
+  //   const updatedItems = updateItem.map(tasks => 
+  //   (tasks.id === id ? {...tasks, completed: true } : tasks))
+  //   setUpdateItem(updatedItems)
   // }
+
+  function toggleCompleted(id: string) {
+    // const index = tasks.findIndex((task) => task.id === id);
+
+    // if(index > -1) {
+    //   const updated = tasks[index];
+    //   updated.completed =  updated.completed ? false : true; 
+
+    //   tasks[index] = updated
+    // }
+
+    setTasks(tasks.map(task => task.id === id ? {...task, completed: !task.completed} : task))
+
+  }
+
+  function deleteButton(id: string) {
+    setTasks(tasks => tasks.filter(task => task.id !== id))
+  }
+
+  function clearCompleted() {
+    setTasks(tasks => tasks.filter(task => task.completed === false))
+  }
 
   return (
       <section className='main-container'>
@@ -66,7 +79,7 @@ function App() {
           {showAddModel && (
             <div className='modal'>
               {/* Give heading for the task & you do the input fields  for what the items */}
-                <div className='modal-content' onSubmit={handleSubmit}>
+                <form className='modal-content' onSubmit={handleSubmit}>
                   <h3>NEW TASK</h3>
                   <label>TITLE</label>
                   <input onChange={handleTitle} type='text' placeholder='Title' id='title'></input>
@@ -80,8 +93,7 @@ function App() {
                     <button onClick={() => setShowAddModel(false)}>CANCEL</button>
                     <button onClick={addTask}>APPLY</button>
                   </div>
-                </div>
-
+                </form>
             </div>
           )}
         </div>
@@ -112,9 +124,23 @@ function App() {
 
           <div className="hero-section">
 
-            {tasks.map((task) => {
-                    return <h3>{task.description}</h3>
-                  })}
+            {tasks.map((task) => (
+              <div className="checkbox" key={task.id}>
+                <div className="list-name">
+                  <input
+                    className="main-checkbox"
+                    type="checkbox"
+                    checked={task.completed}
+                    onChange={() => toggleCompleted(task.id)}
+                  />
+                  <h3 className={task.completed ? "strikethrough" : ""}>{task.title}</h3>
+                </div>
+                <div className="icons">
+                  <Pen onClick={() => setEdit(true)}/>
+                  <Trash onClick={() => deleteButton(task.id)}/>
+                </div>
+              </div>
+            ))}
            
             {/* <div className="checkbox">
                 <div className='list-name'>

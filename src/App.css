@@ -237,3 +237,11 @@ hr {
 .modal-actions button:last-child {
   background: #ccc;
 }
+
+.strikethrough{
+  text-decoration: line-through;
+}
+
+.red {
+  color: red;
+}
