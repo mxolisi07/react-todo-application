@@ -1,76 +1,96 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 // @ts-expect-error CSS imports are handled by the bundler.
 import './App.css'
+import { v4 as uuidv4 } from 'uuid'
 import { Search, Add, Moon, Trash, Pen, Tornado } from "reicon-react"
 import '@fontsource/kanit'
 import type { userTasks } from './types/types'
-
+import { useNavigate } from 'react-router'
 
 function App() {
   const [showAddModel, setShowAddModel] = useState(false)
-
-  
   const [tasks, setTasks] = useState<userTasks[]>([])
   const [newDescription, setNewDescription] = useState("")
   const [newTitle, setNewTitle] = useState("")
-  // const [newCompleted, setNewCompleted] = useState(false)
-  const [newId, setNewId] = useState("")
   const [newDueDate, setNewDueDate] = useState("")
-  const [edit, setEdit] = useState(false)
-  const [filter, setFilter] = useState({includeComplete: false})
+  const titleRef = useRef<HTMLInputElement>(null)
+  const descriptionRef = useRef<HTMLInputElement>(null)
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null)
+  const dueDateRef = useRef<HTMLInputElement>(null)
+  const navigate = useNavigate()
 
 
-  const handleTitle = (event: any) => {
-    setNewTitle(event.target.value)
+  const handleTitle = () => {
+    setNewTitle(titleRef.current?.value ?? "")
   }
 
-  const handleDescription = (event: any) => {
-    setNewDescription(event.target.value)
+  const handleDescription = () => {
+    setNewDescription(descriptionRef.current?.value ?? "")
   }
 
-  const handleId = (event: any) => {
-    setNewId(event.target.value)
+  const handleDueDate = () => {
+    setNewDueDate(dueDateRef.current?.value ?? "")
   }
 
-  const handleDueDate = (event: any) => {
-    setNewDueDate(event.target.value)
-  }
-
-  const addTask = () => {                         
-    setTasks([...tasks, { title: newTitle, description: newDescription, id: newId, completed: false, dueDate: newDueDate }])
+  const addTask = () => {
+    const taskId = uuidv4()
+    console.log("Generated id:", taskId);
+    
+    setTasks((currentTasks) => [
+      ...currentTasks,
+      {
+        taskId1: taskId,
+        title: newTitle,
+        description: newDescription,
+        dueDate: newDueDate,
+        completed: false
+      }
+    ])
   } 
 
-  const handleSubmit = () => {
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if(editingTaskId) {
+      setTasks((currentTasks) =>
+        currentTasks.map((task) =>
+          task.taskId1 === editingTaskId ? { ...task, title: newTitle, 
+            description: newDescription, dueDate: newDueDate } : task
+        )
+      )
+    } else {
+      addTask()
+    }
+    setNewTitle("")
+    setNewDescription("")
+    setNewDueDate("")
+    setEditingTaskId(null)
     setShowAddModel(false)
   }
 
-  // function completeItem(id: string) {
-  //   const updatedItems = updateItem.map(tasks => 
-  //   (tasks.id === id ? {...tasks, completed: true } : tasks))
-  //   setUpdateItem(updatedItems)
-  // }
-
-  function toggleCompleted(id: string) {
-    // const index = tasks.findIndex((task) => task.id === id);
-
-    // if(index > -1) {
-    //   const updated = tasks[index];
-    //   updated.completed =  updated.completed ? false : true; 
-
-    //   tasks[index] = updated
-    // }
-
-    setTasks(tasks.map(task => task.id === id ? {...task, completed: !task.completed} : task))
+  function navigateToDetials(taskId: string) {
+    navigate(`/itemDetails/${taskId}`);
 
   }
-
-  function deleteButton(id: string) {
-    setTasks(tasks => tasks.filter(task => task.id !== id))
+  function toggleCompleted(taskId: string) {
+    setTasks(tasks.map(task => task.taskId1 === taskId ? {...task, completed: !task.completed} : task))
   }
 
-  function clearCompleted() {
-    setTasks(tasks => tasks.filter(task => task.completed === false))
+  const handleDeleteTask = (taskId: string) => {
+    setTasks((prevTasks) => 
+      prevTasks.filter((task) => task.taskId1 !== taskId))
   }
+
+  const handleEditTask = (taskId: string) => {
+  const task = tasks.find((item) => item.taskId1 === taskId);
+  if (!task) return;
+
+  setEditingTaskId(taskId);
+  setNewTitle(task.title);
+  setNewDescription(task.description);
+  setNewDueDate(task.dueDate);
+  setShowAddModel(true);
+
+};
 
   return (
       <section className='main-container'>
@@ -78,26 +98,28 @@ function App() {
         <div className='main-model'>
           {showAddModel && (
             <div className='modal'>
-              {/* Give heading for the task & you do the input fields  for what the items */}
-                <form className='modal-content' onSubmit={handleSubmit}>
-                  <h3>NEW TASK</h3>
+                <form className='modal-content' 
+                onSubmit={handleSubmit} onClick={(e) => e.stopPropagation()} >
+                  <h3>{editingTaskId ? "EDIT TASK" : "NEW TASK"}</h3>
                   <label>TITLE</label>
-                  <input onChange={handleTitle} type='text' placeholder='Title' id='title'></input>
+                  <input onChange={handleTitle} type='text' placeholder='Title' 
+                    ref={titleRef} value={newTitle} required  />
                   <label>DESCRIPTION</label>
-                  <textarea onChange={handleDescription}></textarea>
+                  <input className='description' onChange={handleDescription} type='text' 
+                  placeholder='Description' ref={descriptionRef} value={newDescription} required />
                   <label>DATE</label>
-                  <input onChange={handleDueDate} type='date'></input>
-
+                  <input onChange={handleDueDate} type='date' ref={dueDateRef} 
+                  value={newDueDate} required />
 
                   <div className='modal-actions'>
-                    <button onClick={() => setShowAddModel(false)}>CANCEL</button>
-                    <button onClick={addTask}>APPLY</button>
+                    <button type='button' onClick={() => setShowAddModel(false)}>CANCEL</button>
+                    <button type='submit'>{editingTaskId ? "EDIT" : "APPLY"}</button>
                   </div>
                 </form>
             </div>
           )}
         </div>
-
+            
         <h2>TODO LIST</h2>
 
         <div className='home-container'>
@@ -125,61 +147,25 @@ function App() {
           <div className="hero-section">
 
             {tasks.map((task) => (
-              <div className="checkbox" key={task.id}>
-                <div className="list-name">
+              <div className="checkbox" key={task.taskId1}>
+                <div className="list-name" onClick={() => navigateToDetials(task.taskId1)}>
                   <input
                     className="main-checkbox"
                     type="checkbox"
                     checked={task.completed}
-                    onChange={() => toggleCompleted(task.id)}
+                    onChange={() => toggleCompleted(task.taskId1)}
                   />
-                  <h3 className={task.completed ? "strikethrough" : ""}>{task.title}</h3>
+                  <h3 style={{ textDecoration: task.completed ? "line-through" : "", textDecorationThickness: task.completed ? "5px" : "", textDecorationColor: task.completed ? "rgb(119, 86, 252)" : "" }}>
+                    {task.title}
+                  </h3>
                 </div>
                 <div className="icons">
-                  <Pen onClick={() => setEdit(true)}/>
-                  <Trash onClick={() => deleteButton(task.id)}/>
+                  <Pen onClick={() => handleEditTask(task.taskId1)}/>
+                  <Trash onClick={() => handleDeleteTask(task.taskId1)}/>
                 </div>
               </div>
             ))}
-           
-            {/* <div className="checkbox">
-                <div className='list-name'>
-                  <input className='main-checkbox' type="checkbox"></input>
-                  
-                </div>
-                
-                <div className='icons'>
-                    <Pen />
-                    <Trash />
-                </div>
-            </div>
 
-              <hr></hr>
-            <div className="checkbox">
-                <div className='list-name'>
-                  <input className='main-checkbox' type="checkbox"></input>
-                  <h3>NOTE #2</h3>
-                </div>
-                
-                <div className='icons'>
-                    <Pen />
-                    <Trash />
-                </div>
-            </div>
-
-              <hr></hr>
-
-            <div className="checkbox">
-                <div className='list-name'>
-                  <input className='main-checkbox' type="checkbox"></input>
-                  <h3>NOTE #3</h3>
-                </div>
-                
-                <div className='icons'>
-                    <Pen />
-                    <Trash />
-                </div>
-            </div> */}
           </div>
 
           

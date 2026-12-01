@@ -96,7 +96,7 @@ body {
   margin-top: 20px;
   margin-left: 0;
   margin-right: 0;
-
+  max-width: 100%;
 }
 
 .checkbox {
@@ -104,6 +104,7 @@ body {
   justify-content: space-between;
   margin: 5px;
   gap: 290px;
+  max-width: 500px;
 }
 
 .main-checkbox {
@@ -113,11 +114,8 @@ body {
   height: 24px;
   border: 2px solid rgb(119, 86, 252);
   border-radius: 4px;
-  display: inline-grid;
   background-color: #fff;
   cursor: pointer;
-  place-content: center;
-  vertical-align: middle;
 }
 
 .main-checkbox:checked{
@@ -236,12 +234,4 @@ hr {
 
 .modal-actions button:last-child {
   background: #ccc;
-}
-
-.strikethrough{
-  text-decoration: line-through;
-}
-
-.red {
-  color: red;
 }
