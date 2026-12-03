@@ -1,3 +1,23 @@
+:root {
+  color-scheme: light;
+  --app-bg: #fff;
+  --app-text: #111;
+  --surface: #fff;
+  --input-bg: #fff;
+  --input-border: #ccc;
+  --muted: #777;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --app-bg: #17151f;
+  --app-text: #f3f1fa;
+  --surface: #24212f;
+  --input-bg: #302c3c;
+  --input-border: #625a73;
+  --muted: #b7b0c5;
+}
+
 *{
     margin: 0;
     padding: 0;
@@ -6,13 +26,14 @@
 
 body {
     font-family: 'Kanit', sans-serif;
-    background-color: white;
+    background-color: var(--app-bg);
     font-style: normal;
     font-weight: 400;
-    color: rgb(0, 0, 0);
+    color: var(--app-text);
     max-width: 1200px;
     width: 90%;
     margin: 0 auto;
+    transition: background-color 180ms ease, color 180ms ease;
 }
 
 .main-container {
@@ -49,13 +70,18 @@ body {
   height: 32px;
   width: 536px;
   outline: none;
+  background-color: var(--input-bg);
+  color: var(--app-text);
+}
 
-  /* border: 1px solid rgb(119, 86, 252); */
+.sub-header input::placeholder {
+  color: var(--muted);
 }
 
 #search-icon{
   height: 20px;
-  width: 20px
+  width: 20px;
+  color: var(--muted);
 }
 
 .status select {
@@ -72,18 +98,25 @@ body {
 .text {
   font: white;
   font-family: 'Kanit', sans-serif;
+  background-color: var(--surface);
+  color: var(--app-text);
 }
 
 .theme-mode {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   height: 34px;
   width: 36px;
   background-color: rgb(119, 86, 252);
   border-radius: 5px;
+  border: none;
+  cursor: pointer;
 }
 
 .theme-mode #theme {
-  align-items: center;
-  margin: 5px;
+  height: 20px;
+  width: 20px;
   color: white;
 }
 
@@ -114,7 +147,7 @@ body {
   height: 24px;
   border: 2px solid rgb(119, 86, 252);
   border-radius: 4px;
-  background-color: #fff;
+  background-color: var(--surface);
   cursor: pointer;
 }
 
@@ -134,9 +167,10 @@ body {
   display: flex;
   gap: 10px;
   align-items: center;
-  color: grey;
+  color: var(--muted);
   width: 40px;
   height: 40px;
+  cursor: pointer;
 }
 
 hr {
@@ -162,6 +196,9 @@ hr {
   border: none;
   color: #fff;
   border-radius: 25px;
+  cursor: pointer;
+  height: 45px;
+  width: 45px;
 }
 
 .main-model {
@@ -209,8 +246,10 @@ hr {
   width: 100%;
   padding: 8px;
   margin-top: 4px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--input-border);
   border-radius: 4px;
+  background-color: var(--input-bg);
+  color: var(--app-text);
 }
 
 .modal-actions {

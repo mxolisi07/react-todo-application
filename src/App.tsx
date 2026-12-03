@@ -1,13 +1,17 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 // @ts-expect-error CSS imports are handled by the bundler.
 import './App.css'
 import { v4 as uuidv4 } from 'uuid'
-import { Search, Add, Moon, Trash, Pen, Tornado } from "reicon-react"
+import { Search, Add, Moon, Sun, Trash, Pen } from "reicon-react"
 import '@fontsource/kanit'
 import type { userTasks } from './types/types'
 import { useNavigate } from 'react-router'
 
 function App() {
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    const savedTheme = window.localStorage.getItem('theme')
+    return savedTheme === 'dark' ? 'dark' : 'light'
+  })
   const [showAddModel, setShowAddModel] = useState(false)
   const [tasks, setTasks] = useState<userTasks[]>([])
   const [newDescription, setNewDescription] = useState("")
@@ -19,6 +23,14 @@ function App() {
   const dueDateRef = useRef<HTMLInputElement>(null)
   const navigate = useNavigate()
 
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    window.localStorage.setItem('theme', theme)
+  }, [theme])
+
+  const toggleTheme = () => {
+    setTheme((currentTheme) => currentTheme === 'light' ? 'dark' : 'light')
+  }
 
   const handleTitle = () => {
     setNewTitle(titleRef.current?.value ?? "")
@@ -138,9 +150,15 @@ function App() {
               </select>
             </div>
 
-            <div className='theme-mode'>
-              <Moon id='theme'/>
-            </div>
+            <button
+              className='theme-mode'
+              type='button'
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+              title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+            >
+              {theme === 'light' ? <Moon id='theme' /> : <Sun id='theme' />}
+            </button>
 
           </div>
 
